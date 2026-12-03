@@ -33,13 +33,17 @@ Sheet {
         Layout.fillWidth: true
         Button { text: qsTr("Stopwatch"); onClicked: timers.startStopwatch() }
         Button { text: qsTr("Pomodoro"); onClicked: timers.startPomodoro() }
-        Button { visible: timers.active; text: timers.running ? qsTr("Pause") : qsTr("Resume"); onClicked: timers.toggle() }
-        Button { visible: timers.active; text: qsTr("Reset"); onClicked: timers.reset() }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: timers.active
+        Button { text: timers.running ? qsTr("Pause") : qsTr("Resume"); onClicked: timers.toggle() }
+        Button { text: qsTr("Reset"); onClicked: timers.reset() }
     }
 
     RowLayout {
         Layout.fillWidth: true
-        SpinBox { id: minutes; from: 1; to: 600; value: 10; editable: true }
+        SpinBox { id: minutes; Layout.preferredWidth: 140; from: 1; to: 600; value: 10; editable: true }
         Label { text: qsTr("min"); opacity: 0.6 }
         Item { Layout.fillWidth: true }
         Button { text: qsTr("Start timer"); onClicked: timers.startCountdown(minutes.value) }

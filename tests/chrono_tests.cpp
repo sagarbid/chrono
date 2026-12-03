@@ -264,6 +264,8 @@ private slots:
         // The first timed event after 08:00 is the 09:00 stand-up.
         QVERIFY(Agenda::describe(events, now).endsWith("Stand, up"));
         QCOMPARE(Agenda::describe(events, QDateTime(QDate(2026, 12, 3), QTime(13, 0))).section("  ·  ", -1), QString("Dentist"));
+        QCOMPARE(Agenda::describe(events, QDateTime(QDate(2026, 12, 3), QTime(13, 0))), QString("14:00  ·  Dentist"));
+        QCOMPARE(Agenda::describe(events, QDateTime(QDate(2026, 12, 3), QTime(13, 0)), false), QString("2:00 PM  ·  Dentist"));
     }
 
     void dateExtras()

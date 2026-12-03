@@ -40,6 +40,8 @@ int main(int argc, char *argv[]) {
     Timers timers;
     Agenda agenda;
     QObject::connect(&backend, &Backend::timeChanged, &timers, &Timers::tick);
+    agenda.setUse24Hour(backend.use24Hour());
+    QObject::connect(&backend, &Backend::settingsChanged, &agenda, [&] { agenda.setUse24Hour(backend.use24Hour()); });
     QObject::connect(&backend, &Backend::timeChanged, &agenda, [&] { agenda.tick(backend.now()); });
 
     QQmlApplicationEngine engine;

@@ -31,12 +31,14 @@ public:
 
     // Keep the link private: it is only ever stored and fetched, never shown.
     Q_INVOKABLE void setUrl(const QString &url);
+    // Match the clock's 12/24-hour choice.
+    void setUse24Hour(bool on) { if (on != m_use24Hour) { m_use24Hour = on; m_dirty = true; } }
     // Call once a second; it only does work when the minute changes.
     void tick(const QDateTime &now);
 
     // Events starting between `from` and `to` (all-day events count for their day).
     static QList<Event> parse(const QByteArray &ics, const QDateTime &from, const QDateTime &to);
-    static QString describe(const QList<Event> &events, const QDateTime &now);
+    static QString describe(const QList<Event> &events, const QDateTime &now, bool use24Hour = true);
 
 signals:
     void changed();
@@ -54,4 +56,5 @@ private:
     QTimer m_refetch;
     QDateTime m_lastUpdate;
     bool m_dirty = true;
+    bool m_use24Hour = true;
 };

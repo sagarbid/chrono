@@ -187,12 +187,12 @@ QList<Agenda::Event> Agenda::parse(const QByteArray &ics, const QDateTime &from,
     return events;
 }
 
-QString Agenda::describe(const QList<Event> &events, const QDateTime &now) {
+QString Agenda::describe(const QList<Event> &events, const QDateTime &now, bool use24Hour) {
     // The next timed event is the useful one; an all-day event only fills a quiet day.
     for (const Event &e : events) {
         if (e.allDay || e.start < now)
             continue;
-        const QString time = QLocale().toString(e.start.time(), QLocale::ShortFormat);
+        const QString time = e.start.time().toString(use24Hour ? "HH:mm" : "h:mm AP");
         const bool today = e.start.date() == now.date();
         const QString when = today ? time : QLocale().toString(e.start.date(), "ddd") + " " + time;
         return when + "  ·  " + e.title;
@@ -286,7 +286,7 @@ void Agenda::update(const QDateTime &now) {
             all += parse(file.readAll(), now, now.addSecs(36 * 3600));
     }
     std::sort(all.begin(), all.end(), [](const Event &a, const Event &b) { return a.start < b.start; });
-    const QString next = describe(all, now);
+    const QString next = describe(all, now, m_use24Hour);
     if (next != m_next) {
         m_next = next;
         emit changed();

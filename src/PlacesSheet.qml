@@ -70,6 +70,6 @@ Sheet {
             onAccepted: { agenda.setUrl(text); clear() }
         }
         Button { text: agenda.linked ? qsTr("Replace") : qsTr("Link"); onClicked: { agenda.setUrl(calendarField.text); calendarField.clear() } }
-        Button { visible: agenda.linked; text: qsTr("Unlink"); onClicked: agenda.setUrl("") }
     }
+    Button { visible: agenda.linked; text: qsTr("Unlink calendar"); flat: true; onClicked: agenda.setUrl("") }
 }

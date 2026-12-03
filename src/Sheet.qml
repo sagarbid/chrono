@@ -33,8 +33,18 @@ Rectangle {
             id: column
             anchors { fill: parent; margins: 28 }
             spacing: 14
-            Label { text: sheet.title; font.pixelSize: 20; font.weight: Font.DemiBold }
-            ColumnLayout { id: body; Layout.fillWidth: true; spacing: 12 }
+            Label { id: heading; text: sheet.title; font.pixelSize: 20; font.weight: Font.DemiBold }
+            // Tall content scrolls instead of running off a short window.
+            Flickable {
+                id: scroller
+                Layout.fillWidth: true
+                Layout.preferredHeight: Math.min(body.implicitHeight, sheet.height - 40 - 56 - heading.height - column.spacing)
+                contentHeight: body.implicitHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                ScrollBar.vertical: ScrollBar {}
+                ColumnLayout { id: body; width: scroller.width; spacing: 12 }
+            }
         }
     }
 }

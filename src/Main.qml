@@ -22,12 +22,14 @@ ApplicationWindow {
     // Idle mode: full screen, dimmed, drifting slowly. Any input leaves it.
     property bool idle: backend.screensaver
     property bool idleGrace: true
+    property point idleRest: Qt.point(-1, -1)
     // Controls fade away when the pointer rests, like a lock screen.
     property bool controlsAwake: true
     readonly property bool fullscreen: visibility === Window.FullScreen
     // Typing into a field must not trigger the single-letter shortcuts.
     readonly property bool typing: activeFocusItem !== null && activeFocusItem.hasOwnProperty("cursorPosition")
     readonly property bool roomy: stage.height >= 520
+    readonly property real barRoom: win.idle ? 0 : 110
     property int visibilityBeforeIdle: Window.Windowed
 
     // Around sunrise and sunset the backdrop warms up; at night, "auto" goes dark.
@@ -51,6 +53,7 @@ ApplicationWindow {
         visibilityBeforeIdle = visibility
         panel = ""
         idleGrace = true
+        idleRest = Qt.point(-1, -1)
         graceTimer.restart()
         idle = true
         visibility = Window.FullScreen
@@ -69,7 +72,8 @@ ApplicationWindow {
     Shortcut { sequence: "?"; enabled: !win.typing; context: Qt.ApplicationShortcut; onActivated: win.act(() => win.togglePanel("help")) }
     Shortcut { sequence: "Escape"; context: Qt.ApplicationShortcut; onActivated: win.idle ? win.act(() => {}) : win.panel = "" }
     Shortcut { sequence: "Q"; enabled: !win.typing; context: Qt.ApplicationShortcut; onActivated: Qt.quit() }
-    Shortcut { sequence: "Space"; enabled: !win.typing; context: Qt.ApplicationShortcut; onActivated: win.act(() => backend.toggleHourFormat()) }
+    // Space belongs to the focused button while a sheet is open.
+    Shortcut { sequence: "Space"; enabled: !win.typing && win.panel === ""; context: Qt.ApplicationShortcut; onActivated: win.act(() => backend.toggleHourFormat()) }
     Shortcut { sequence: "S"; enabled: !win.typing; context: Qt.ApplicationShortcut; onActivated: win.act(() => backend.toggleSeconds()) }
     Shortcut { sequence: "T"; enabled: !win.typing; context: Qt.ApplicationShortcut; onActivated: win.act(() => weather.toggleUnit()) }
     Shortcut { sequence: "D"; enabled: !win.typing; context: Qt.ApplicationShortcut; onActivated: win.act(() => backend.cycleDateExtra()) }
@@ -82,7 +86,12 @@ ApplicationWindow {
     HoverHandler {
         cursorShape: win.idle ? Qt.BlankCursor : Qt.ArrowCursor
         onPointChanged: {
-            if (win.idle && !win.idleGrace) win.exitIdle()
+            if (win.idle) {
+                // Jitter from the full-screen switch isn't a wake-up: while settling,
+                // remember where the pointer rests and leave only on a real move.
+                if (win.idleGrace || win.idleRest.x < 0) win.idleRest = point.position
+                else if (Math.hypot(point.position.x - win.idleRest.x, point.position.y - win.idleRest.y) > 30) win.exitIdle()
+            }
             win.controlsAwake = true
             sleepTimer.restart()
         }
@@ -111,9 +120,12 @@ ApplicationWindow {
 
         ColumnLayout {
             id: content
-            anchors.centerIn: parent
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            // Leave room for the control bar along the bottom edge.
+            anchors.verticalCenterOffset: -win.barRoom / 2
             // Sized from the window so the clock stays composed at any size.
-            readonly property real size: Math.min(stage.width * 0.21, stage.height * (win.roomy ? 0.30 : 0.34))
+            readonly property real size: Math.min(stage.width * 0.21, (stage.height - win.barRoom) * (win.roomy ? 0.28 : 0.34))
             readonly property real cell: size * 0.58
             readonly property real small: Math.max(13, size * 0.1)
             spacing: size * 0.02
