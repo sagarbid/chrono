@@ -1,0 +1,12 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="RollingDigit.qml">RollingDigit.qml</file>
+        <file alias="Backdrop.qml">Backdrop.qml</file>
+        <file alias="GlassBar.qml">GlassBar.qml</file>
+        <file alias="Sheet.qml">Sheet.qml</file>
+        <file alias="TimersSheet.qml">TimersSheet.qml</file>
+        <file alias="PlacesSheet.qml">PlacesSheet.qml</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+    </qresource>
+</RCC>
